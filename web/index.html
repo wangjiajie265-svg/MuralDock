@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>MuralDock · 墙面投影校准</title>
+    <style>
+      /* design.css */
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg width="34" viewBox="0 0 40 40" aria-hidden="true">
+          <path fill="currentColor" d="M2 5L36 0V34L2 40Z" />
+          <path fill="#17171b" d="M6 23V10L20 8V22L10 24V34L31 30V15L24 16V7L33 5V31L7 36V25Z" /></svg
+        >MuralDock
+      </div>
+      <span>墙面投影校准</span>
+      <nav>
+        <button id="guide">操作指南</button><button id="reset">重置示例</button
+        ><button class="primary" id="save">导出投影图 ↓</button>
+      </nav>
+    </header>
+    <main>
+      <section class="visual">
+        <div class="line tabs">
+          <div>
+            <button id="scene" aria-pressed="true">现场叠图</button><button id="surface">墙面正视</button
+            ><button id="screen">投影输出</button>
+          </div>
+          <button id="overlay">隐藏标记</button>
+        </div>
+        <div class="viewport">
+          <canvas
+            id="view"
+            width="1200"
+            height="780"
+            tabindex="0"
+            aria-label="投影校准画布，点选角标后可用方向键微调"
+          ></canvas>
+        </div>
+        <div class="legend">
+          <span>墙面四角</span><span>投影四角</span><span>避让区</span><b id="source">模拟现场</b>
+        </div>
+        <p id="notice" role="status"></p>
+        <div class="stats">
+          <div><small>最大画幅 · 厘米</small><strong id="dims">—</strong></div>
+          <div><small>墙面占比</small><strong id="area">—</strong></div>
+          <div><small>避让后保留面积</small><strong id="retain">—</strong></div>
+        </div>
+      </section>
+      <aside>
+        <div class="line">
+          <h1>投影工作台</h1>
+          <button class="plain" id="pattern">下载校准网格 ↘</button>
+        </div>
+        <section class="panel">
+          <h2><em>01</em>现场与作品</h2>
+          <div class="files">
+            <button id="photo">
+              <canvas id="roomThumb" width="96" height="72"></canvas
+              ><span>现场照片<small>更换照片 ↑</small></span></button
+            ><button id="picture">
+              <canvas id="artThumb" width="96" height="72"></canvas
+              ><span>画面素材<small>更换作品 ↑</small></span>
+            </button>
+          </div>
+          <input type="file" id="local" accept="image/jpeg,image/png,image/webp" hidden />
+          <div class="line">
+            <label for="res">投影分辨率</label
+            ><select id="res">
+              <option>1920 × 1080</option>
+              <option>1280 × 720</option>
+              <option>1920 × 1200</option>
+              <option>3840 × 2160</option>
+              <option>1024 × 768</option>
+            </select>
+          </div>
+        </section>
+        <section class="panel">
+          <h2><em>02</em>墙面实测 <small>厘米</small></h2>
+          <div class="pair">
+            <label
+              >宽度<input type="number" id="w" min="20" max="3000" step="0.1" value="420" required /></label
+            ><label
+              >高度<input type="number" id="h" min="20" max="3000" step="0.1" value="255" required
+            /></label>
+          </div>
+          <div class="line"><label for="margin">边缘留白</label><output id="value"></output></div>
+          <input id="margin" type="range" min="0" max="30" value="5" />
+          <div class="line">
+            <span>微调角点</span
+            ><select id="points" aria-label="选择角点"></select>
+          </div>
+        </section>
+        <section class="panel last">
+          <div class="line">
+            <h2><em>03</em>避让区域</h2>
+            <button id="add">＋ 框选</button>
+          </div>
+          <div id="list"></div>
+          <p>在墙面正视图划出开关、挂画等矩形障碍。最多 4 个，四周同样预留空隙。</p>
+        </section>
+      </aside>
+    </main>
+    <footer><span>MURALDOCK　/　01</span><span>本地运行　·　照片与作品留在设备上</span></footer>
+    <dialog id="help">
+      <div class="line">
+        <h2>一次拍照，两组角点</h2>
+        <button id="close">关闭 ×</button>
+      </div>
+      <ol>
+        <li>选择投影仪输出分辨率，下载校准网格并全屏无裁切投出。保持投影仪位置、缩放、梯形设置不变。</li>
+        <li>选一块已知宽高的矩形平墙，在同一张照片里拍全墙面四角和网格外框四角。尽量避免超广角拍摄。</li>
+        <li>
+          上传照片，按左上、右上、右下、左下顺序拖动青色墙角和黄色投影角，或在微调菜单选中角点用方向键移动，按
+          Shift 加速。用网格外边界而非格线交点。
+        </li>
+        <li>
+          输入实测尺寸，选取作品。正视图可框选需要避开的区域。作品保持原始比例、横平竖直，平移并等比例缩放。透明像素合成到黑底。
+        </li>
+        <li>
+          导出 PNG
+          在原投影仪按网格同样的方式全屏展示，现场复核对齐情况。若网格弯曲、墙面不平或角点定位不准，请留出更多余量。照片上的亮度和颜色仅作示意。
+        </li>
+      </ol>
+      <p>
+        照片最长边缩至 1800 像素，素材最长边缩至 4096 像素。只接受
+        PNG、JPEG、WebP。导出分辨率由下拉框决定。更换照片会清空避让区，更换分辨率后请重新拍摄网格。数据仅在当前页有效。
+      </p>
+    </dialog>
+    <script>
+      /* core.js */
+    </script>
+    <script>
+      /* art.js */
+    </script>
+    <script>
+      /* app.js */
+    </script>
+  </body>
+</html>
